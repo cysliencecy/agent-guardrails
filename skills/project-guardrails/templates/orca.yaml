@@ -1,0 +1,28 @@
+setupAgentStartupPolicy: wait-for-setup
+
+worktree:
+  sharedDirectories:
+    - .agents/skills
+    - .claude/skills
+
+scripts:
+  setup: |
+    git config core.hooksPath .githooks
+    # 按项目包管理器取消注释：
+    # pnpm install --frozen-lockfile
+    # npm ci
+    node scripts/check.mjs
+
+defaultTabs:
+  - title: Agent
+  - title: Web
+    # 按项目实际命令调整（如 Vue: pnpm --filter web dev 或 npm run dev）
+    command: npm run dev
+    color: "#42b883"
+  - title: App
+    # 如为 React Native 项目可改为 pnpm --filter mobile start
+    command: echo "Start App bundler here"
+    color: "#61dafb"
+  - title: Check
+    command: git status --short && npm run check
+    color: "#2563eb"

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+if [ "${ALLOW_MAIN_PUSH:-0}" = "1" ]; then
+  exit 0
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "❌ [guardrail] 禁止直接推送到 origin/main。" >&2
+    echo "   请推送独立任务分支并发起 Pull Request（紧急运维请显式设置 ALLOW_MAIN_PUSH=1）。" >&2
+    exit 1
+  fi
+done

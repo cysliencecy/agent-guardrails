@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+git_dir="$(cd "$(git rev-parse --git-dir)" && pwd -P)"
+common_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)"
+
+if [ "$branch" = "main" ] && [ "${ALLOW_MAIN_COMMIT:-0}" != "1" ]; then
+  echo "❌ [guardrail] 禁止在 main 分支直接提交。" >&2
+  echo "   请通过 Orca 或 git worktree 新建独立工作树与分支后提 PR。" >&2
+  exit 1
+fi
+
+if [ "$git_dir" = "$common_dir" ] && [ "${ALLOW_PRIMARY_WORKTREE_COMMIT:-0}" != "1" ]; then
+  echo "❌ [guardrail] 禁止在主工作区直接提交（主工作区始终锁定 main）。" >&2
+  echo "   请先执行 git checkout main，再通过 Orca 或 git worktree add -b <分支名> <路径> origin/main 创建独立工作树。" >&2
+  exit 1
+fi
+
+node scripts/check.mjs

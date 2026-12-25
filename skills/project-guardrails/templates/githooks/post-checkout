@@ -1,0 +1,20 @@
+#!/bin/sh
+prev_head="$1"
+new_head="$2"
+is_branch_checkout="$3"
+
+if [ "$is_branch_checkout" != "1" ]; then
+  exit 0
+fi
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+git_dir="$(cd "$(git rev-parse --git-dir)" && pwd -P)"
+common_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)"
+
+if [ "$git_dir" = "$common_dir" ] && [ -n "$branch" ] && [ "$branch" != "main" ]; then
+  echo "" >&2
+  echo "⚠️  [guardrail] 主工作区已切换到非 main 分支：'$branch'" >&2
+  echo "   本仓库约定主工作区始终锁定在 main（在主工作区执行 git commit 将被拦截）。" >&2
+  echo "   建议立即执行：git checkout main，再通过 Orca / git worktree 开启独立分支。" >&2
+  echo "" >&2
+fi

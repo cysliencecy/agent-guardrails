@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # 若项目有 npm/pnpm 依赖，按需取消注释：
+      # - run: npm ci
+      - run: node scripts/check.mjs
+
+  pr-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check PR template and watch paths
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/check-pr-policy.mjs
